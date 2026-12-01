@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="et"><head>
+<meta charset="utf-8">
+<title>Merekonteinerid — kaubaaluste paigutus</title>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     MALL. Uue ülesande tegemiseks muuda AINULT allolevat SEADISTUST.
+     Konteinerid, alused, punktid ja Moodle'i lävend tulevad siit.
+     ═══════════════════════════════════════════════════════════════════════ -->
+<script>
+window.CFG = {
+
+  /* --- pealkirjad ja tekstid ---------------------------------------- */
+  pealkiri:    'Merekonteinerid 20 ft ja 45 ft',
+  alapealkiri: 'Kaubaaluste paigutamine konteinerisse · mõõtkavas 1:1 (meetrites)',
+  ylesanne:    'Iga konteineri jaoks: 1) kirjuta konteineri sisemõõdud; 2) paiguta konteinerisse võimalikult palju EUR 1 ja eraldi EUR 3 kaubaaluseid ning kontrolli. Alused ei tohi kattuda ega ulatuda üle seina. Merekonteineri sisemõõdud on väiksemad kui poolhaagisel — katseta pikuti ja põiki asetust ning nende kombinatsiooni.',
+  markus:      'EUR 1 = euroalus (EPAL 1), EUR 3 = tööstusalus 1200 × 1000 mm (rahvakeeli ka FIN-alus). 45 ft konteinerid on reeglina kõrgendatud (High Cube). Mõõtude kontrollis loetakse vastus õigeks ±3 cm täpsusega; võid kirjutada meetrites (5,9) või millimeetrites (5900).',
+
+  /* --- konteinerite sisemõõdud meetrites ---------------------------- */
+  konteinerid: [
+    { kood: '20', nimi: '20 ft standardkonteiner',  lyhi: '20 ft', pikkus: 5.90,  laius: 2.35, korgus: 2.39 },
+    { kood: '45', nimi: '45 ft konteiner (High Cube)', lyhi: '45 ft', pikkus: 13.56, laius: 2.35, korgus: 2.69 },
+  ],
+  mootTolerants: 0.03,   // m (0,05 lubaks poolhaagise laiuse 2,4 m — liiga lõtv)
+
+  /* --- kaubaalused -------------------------------------------------- */
+  alused: [
+    { kood: 'eur1', nimi: 'EUR 1 euroalus',     lyhi: 'EUR 1', pikkus: 1.2, laius: 0.8, kaubaKorgus: 1.05, varv: '#2f6f8f' },
+    { kood: 'eur3', nimi: 'EUR 3 tööstusalus',  lyhi: 'EUR 3', pikkus: 1.2, laius: 1.0, kaubaKorgus: 1.05, varv: '#4a7a3f' },
+  ],
+  aluseKorgus:  0.144,
+  porandaKorgus: 0.16,   // konteineri põranda pealispind maapinnast
+
+  /* --- punktid ja Moodle -------------------------------------------- */
+  punktid: { moodud: 10, paigutus: 20 },  // mõõdud: konteineri kohta; paigutus: iga konteineri+aluse kohta
+  moodle: { lavend: 85 },                  // sooritamise lävend punktides (max 100)
+};
+</script>
+
+<style>
+@font-face{font-family:'IBM Plex Sans';font-weight:400 700;font-display:swap;src:url(fonts/plex-sans-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Sans';font-weight:400 700;font-display:swap;src:url(fonts/plex-sans-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-weight:400;font-display:swap;src:url(fonts/plex-mono-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Mono';font-weight:400;font-display:swap;src:url(fonts/plex-mono-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;font-display:swap;src:url(fonts/plex-mono-500-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Mono';font-weight:500;font-display:swap;src:url(fonts/plex-mono-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'IBM Plex Mono';font-weight:600;font-display:swap;src:url(fonts/plex-mono-600-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20AB,U+20AD-20C0,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'IBM Plex Mono';font-weight:600;font-display:swap;src:url(fonts/plex-mono-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122,U+2212,U+2215,U+FEFF,U+FFFD}
+</style>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.184.0/build/three.module.js",
+    "three/addons/controls/OrbitControls.js": "https://unpkg.com/three@0.184.0/examples/jsm/controls/OrbitControls.js",
+    "three/addons/exporters/OBJExporter.js": "https://unpkg.com/three@0.184.0/examples/jsm/exporters/OBJExporter.js",
+    "three/addons/exporters/GLTFExporter.js": "https://unpkg.com/three@0.184.0/examples/jsm/exporters/GLTFExporter.js"
+  },
+  "integrity": {
+    "https://unpkg.com/three@0.184.0/build/three.module.js": "sha384-8FCZ1eVO6it4+pbec2aDtnTrwjWXZLJRC+MAGCIPDgsYnUrl/E0A2YlF8ioMKI/J",
+    "https://unpkg.com/three@0.184.0/build/three.core.js": "sha384-dw2ooPewaEIrAgl6oFDBmmBWCE9oW9LxRGcfwZ0hLvEprzo202wXl7vCYHRlSnOT",
+    "https://unpkg.com/three@0.184.0/examples/jsm/controls/OrbitControls.js": "sha384-4rziNxOBZKQ69i+w+f89KJ55TCYquwchVbByQwmaOeIOXdOU2PLDn3kOfXHwIJC9",
+    "https://unpkg.com/three@0.184.0/examples/jsm/exporters/OBJExporter.js": "sha384-nbwtoZENJD3Vq+ACK0CuGQdPMuDWHkamC2KJD70EV5nfg6jQjfppKOea07YJN+N3",
+    "https://unpkg.com/three@0.184.0/examples/jsm/exporters/GLTFExporter.js": "sha384-VofkvpG6HERhFCYbsUOHeNXBCqID2nfqkQqnVzE1jc/oPcz+qJ13ADdXH08hE+cQ"
+  }
+}
+</script>
+<style>
+  :root{
+    --ink:#141a1c; --ink-2:#4c5a5e; --line:#d5d0c6; --paper:#efece4;
+    --panel:#ffffff; --teal:#0f5c63; --teal-soft:#e2efef; --amber:#b26a12;
+    --ok:#2e7d4f; --bad:#a63a2a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    font-family:"IBM Plex Sans",system-ui,sans-serif; color:var(--ink);
+    background:var(--paper); display:flex; height:100vh; overflow:hidden;
+  }
+  three-d-stage:not(:defined){visibility:hidden}
+  #stagewrap{position:relative; flex:1 1 auto; min-width:0}
+  three-d-stage{position:absolute; inset:0; width:100%; height:100%}
+  #hint{
+    position:absolute; left:18px; top:18px; z-index:5; pointer-events:none;
+    background:rgba(255,255,255,.86); border:1px solid var(--line); border-radius:2px;
+    padding:9px 12px; font-size:12px; line-height:1.55; color:var(--ink-2);
+    backdrop-filter:blur(4px); max-width:330px;
+  }
+  #hint b{color:var(--ink); font-weight:600}
+  #curtag{
+    position:absolute; right:18px; top:18px; z-index:5; pointer-events:none;
+    background:var(--teal); color:#fff; font:600 13px/1 "IBM Plex Mono",monospace;
+    padding:9px 12px; border-radius:2px;
+  }
+  aside{
+    flex:0 0 380px; background:var(--panel); border-left:1px solid var(--line);
+    overflow-y:auto; padding:22px 22px 40px;
+  }
+  h1{font-size:17px; line-height:1.3; margin:0 0 2px; font-weight:600; letter-spacing:-.01em}
+  .sub{font-size:12px; color:var(--ink-2); margin:0 0 20px}
+  h2{
+    font-size:10.5px; letter-spacing:.11em; text-transform:uppercase; color:var(--teal);
+    margin:26px 0 10px; font-weight:600; padding-bottom:6px; border-bottom:1px solid var(--line);
+  }
+  .task{
+    background:var(--teal-soft); border-left:3px solid var(--teal); padding:11px 13px;
+    font-size:12.5px; line-height:1.55;
+  }
+  .task b{display:block; font-size:11px; letter-spacing:.06em; text-transform:uppercase; margin-bottom:4px}
+  .btns{display:flex; flex-direction:column; gap:7px}
+  .row{display:flex; gap:7px}
+  button{
+    font-family:inherit; font-size:12.5px; padding:9px 11px; background:#fff; cursor:pointer;
+    border:1px solid var(--line); border-radius:2px; color:var(--ink); text-align:left;
+    display:flex; justify-content:space-between; align-items:center; gap:8px; flex:1 1 auto;
+  }
+  button:hover{border-color:var(--teal); background:#f6fbfb}
+  button:disabled{opacity:.4; cursor:default}
+  button:disabled:hover{border-color:var(--line); background:#fff}
+  button .sw{width:11px; height:11px; border-radius:1px; flex:0 0 auto}
+  button .nm{display:flex; align-items:center; gap:8px}
+  button .dim{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--ink-2)}
+  button.ghost{justify-content:center; color:var(--ink-2)}
+  button.solve{justify-content:center; background:var(--teal); color:#fff; border-color:var(--teal); font-weight:500}
+  button.solve:hover{background:#0a4046}
+  button.warn{justify-content:center; border-color:var(--amber); color:var(--amber); font-weight:500}
+  .tasks{display:grid; grid-template-columns:1fr 1fr; gap:7px}
+  .tasks button{flex-direction:column; align-items:flex-start; gap:3px; padding:8px 10px}
+  .tasks button .t1{font-weight:600; font-size:12.5px}
+  .tasks button .t2{font-size:11px; color:var(--ink-2)}
+  .tasks button.on{border-color:var(--teal); background:var(--teal-soft); box-shadow:inset 3px 0 0 var(--teal)}
+  .st-ok{color:var(--ok)} .st-bad{color:var(--amber)} .st-seen{color:var(--ink-2)}
+  .dims{display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:7px}
+  .dims label{font-size:11px; color:var(--ink-2); display:flex; flex-direction:column; gap:3px}
+  .dims input{
+    font:500 13px "IBM Plex Mono",monospace; padding:7px 8px; border:1px solid var(--line);
+    border-radius:2px; width:100%; color:var(--ink); background:#fff;
+  }
+  .dims input:focus{outline:2px solid var(--teal-soft); border-color:var(--teal)}
+  .dims input.ok{border-color:var(--ok); background:#eef7f1}
+  .dims input.bad{border-color:var(--bad); background:#fbefec}
+  .dims input:disabled{color:var(--ink)}
+  .fb{font-size:12px; line-height:1.5; margin:8px 0 0; min-height:0}
+  .fb.ok{color:var(--ok)} .fb.bad{color:var(--bad)} .fb.info{color:var(--ink-2)}
+  table{width:100%; border-collapse:collapse; font-size:12.5px}
+  td{padding:6px 0; border-bottom:1px solid #eceae4}
+  td:last-child{text-align:right; font-family:"IBM Plex Mono",monospace; font-weight:500}
+  tr:last-child td{border-bottom:none}
+  tr.total td{font-weight:600; border-top:1px solid var(--line)}
+  #plan{width:100%; height:auto; display:block; margin-top:4px}
+  .cap{font-size:11px; color:var(--ink-2); line-height:1.5; margin-top:8px}
+  .specs{font-size:12px; line-height:1.7; color:var(--ink-2); font-family:"IBM Plex Mono",monospace}
+  .specs span{color:var(--ink)}
+</style>
+</head>
+<body>
+
+<div id="stagewrap">
+  <three-d-stage name="konteiner" background="#efece4"></three-d-stage>
+  <div id="hint">
+    <b>Lohista alust</b> hiirega mööda konteineri põrandat · <b>klõps</b> valib ·
+    <b>R</b> pöörab 90° · <b>Delete</b> eemaldab · vaadet keerab lohistamine tühjal alal, suurendab kerimisratas.
+  </div>
+  <div id="curtag"></div>
+</div>
+
+<aside>
+  <h1 id="t-title"></h1>
+  <p class="sub" id="t-sub"></p>
+
+  <div class="task">
+    <b>Ülesanne</b>
+    <span id="t-task"></span>
+  </div>
+
+  <h2>Vali konteiner ja alus</h2>
+  <div class="tasks" id="task-btns"></div>
+
+  <h2 id="h-dims">1 · Sisemõõdud</h2>
+  <div class="dims">
+    <label>L — pikkus, m<input id="d-0" inputmode="decimal" autocomplete="off"></label>
+    <label>W — laius, m<input id="d-1" inputmode="decimal" autocomplete="off"></label>
+    <label>H — kõrgus, m<input id="d-2" inputmode="decimal" autocomplete="off"></label>
+  </div>
+  <div class="btns">
+    <div class="row">
+      <button id="d-check" class="solve">Kontrolli mõõte</button>
+      <button id="d-show" class="ghost" disabled>Näita õigeid mõõte</button>
+    </div>
+  </div>
+  <p class="fb" id="d-fb"></p>
+
+  <h2 id="h-place">2 · Paiguta alused</h2>
+  <div class="btns">
+    <button id="add"></button>
+    <div class="row">
+      <button id="rot" class="ghost">Pööra 90°</button>
+      <button id="del" class="ghost">Eemalda</button>
+      <button id="clear" class="ghost">Tühjenda</button>
+    </div>
+    <div class="row">
+      <button id="p-check" class="solve">Kontrolli paigutust</button>
+      <button id="p-show" class="ghost" disabled>Näita lahendust</button>
+    </div>
+  </div>
+  <p class="fb" id="p-fb"></p>
+
+  <h2>Täituvus</h2>
+  <table>
+    <tbody>
+      <tr><td>Aluseid konteineris</td><td id="s-count">0</td></tr>
+      <tr><td>Põranda kasutus</td><td id="s-fill">0 %</td></tr>
+      <tr><td>Hõivatud pindala</td><td id="s-area">0,0 m²</td></tr>
+      <tr><td>Laadimismeetrid (ldm)</td><td id="s-ldm">0,0</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Pealtvaade</h2>
+  <canvas id="plan" width="660" height="190"></canvas>
+  <p class="cap">Konteiner ülalt, esisein vasakul, uksed paremal. Ruudustik 1 m.</p>
+
+  <h2>Tulemus</h2>
+  <table id="score"><tbody></tbody></table>
+
+  <h2 id="lms-h" style="display:none">Moodle</h2>
+  <div id="lms-wrap" style="display:none">
+    <div class="btns">
+      <button id="lms-send" class="solve">Esita tulemus Moodle'isse</button>
+      <button id="lms-save" class="ghost">Salvesta (jätkan hiljem)</button>
+    </div>
+    <p class="cap" id="lms-status"></p>
+  </div>
+
+  <h2>Mõõdud</h2>
+  <div class="specs" id="t-specs"></div>
+  <p class="cap" id="t-note"></p>
+</aside>
+
+<script src="three-d-stage.js"></script>
+<script type="module">
+const C = window.CFG;
+const stage = document.querySelector('three-d-stage');
+const { THREE } = await stage.ready;
+const $ = (id) => document.getElementById(id);
+const num = (v, d = 2) => v.toFixed(d).replace('.', ',');
+
+/* ---------- seadistusest tuletatud ---------- */
+const FLOOR_Y = C.porandaKorgus || 0;
+const PH = C.aluseKorgus;
+const TOL = C.mootTolerants || 0.03;
+const PTS_D = C.punktid.moodud, PTS_P = C.punktid.paigutus;
+const CONTS = {};
+C.konteinerid.forEach((c) => (CONTS[c.kood] = c));
+const TYPES = {};
+C.alused.forEach((a, i) => {
+  TYPES[a.kood] = { idx: i, name: a.nimi, short: a.lyhi, L: a.pikkus, W: a.laius, h: a.kaubaKorgus,
+    color: new THREE.Color(a.varv).getHex(), css: a.varv, label: `${num(a.pikkus, 1)} × ${num(a.laius, 1)} m` };
+});
+const TASKS = [];
+C.konteinerid.forEach((c) => C.alused.forEach((a) => TASKS.push({ key: c.kood + '-' + a.kood, c: c.kood, t: a.kood })));
+const taskOf = (k) => TASKS.find((t) => t.key === k);
+const MAXPTS = C.konteinerid.length * PTS_D + TASKS.length * PTS_P;
+
+/* ---------- olek (salvestub Moodle'isse) ---------- */
+// lay: paigutus ülesande kaupa · ok: maksimum saavutatud enne lahenduse vaatamist
+// chk: kontrollimisi · seen: lahendust vaadatud · d: mõõtude õiged väljad · dc: mõõte kontrollitud · ds: õiged mõõdud näidatud · dv: sisestatud väärtused
+const S = { task: TASKS[0].key, lay: {}, ok: {}, chk: {}, seen: {}, d: {}, dc: {}, ds: {}, dv: {} };
+C.konteinerid.forEach((c) => { S.d[c.kood] = [0, 0, 0]; S.dv[c.kood] = ['', '', '']; });
+
+/* ---------- maksimum: veerud pikuti/põiki kombineeritult ---------- */
+function bestLayout(cont, type) {
+  const t = TYPES[type], L = cont.pikkus, W = cont.laius;
+  let best = { n: -1 };
+  for (let nR = 0; nR * t.L <= W + 1e-9; nR++) {           // põiki veerud (1,2 m üle laiuse)
+    for (let nN = 0; nR * t.L + nN * t.W <= W + 1e-9; nN++) { // pikuti veerud (1,2 m piki konteinerit)
+      const perR = Math.floor(L / t.W + 1e-9), perN = Math.floor(L / t.L + 1e-9);
+      const n = nR * perR + nN * perN;
+      if (n > best.n) best = { n, nR, nN, perR, perN };
+    }
+  }
+  const X0 = -L / 2, Z0 = -W / 2, out = [];
+  let z = Z0;
+  for (let c = 0; c < best.nN; c++) {
+    for (let i = 0; i < best.perN; i++) out.push({ x: X0 + t.L / 2 + i * t.L, z: z + t.W / 2, rot: false });
+    z += t.W;
+  }
+  for (let c = 0; c < best.nR; c++) {
+    for (let i = 0; i < best.perR; i++) out.push({ x: X0 + t.W / 2 + i * t.W, z: z + t.L / 2, rot: true });
+    z += t.L;
+  }
+  return { ...best, items: out };
+}
+const MAX = {};
+TASKS.forEach((T) => (MAX[T.key] = bestLayout(CONTS[T.c], T.t)));
+
+/* ---------- materjalid ---------- */
+const M = {
+  wood:   new THREE.MeshStandardMaterial({ name: 'puit_alus', color: 0xc9a678, roughness: 0.85 }),
+  deck:   new THREE.MeshStandardMaterial({ name: 'konteineri_põrand', color: 0xa98a5c, roughness: 0.9 }),
+  frame:  new THREE.MeshStandardMaterial({ name: 'konteineri_raam', color: 0x8c3a28, roughness: 0.55, metalness: 0.25 }),
+  wall:   new THREE.MeshStandardMaterial({ name: 'konteineri_sein', color: 0xb0533b, roughness: 0.6, transparent: true, opacity: 0.14, side: THREE.DoubleSide, depthWrite: false }),
+  rib:    new THREE.MeshStandardMaterial({ name: 'seina_lainetus', color: 0x9e4632, roughness: 0.6, transparent: true, opacity: 0.32, depthWrite: false }),
+  roof:   new THREE.MeshStandardMaterial({ name: 'katus', color: 0xb0533b, roughness: 0.6, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }),
+  door:   new THREE.MeshStandardMaterial({ name: 'uks', color: 0xa24a34, roughness: 0.55, metalness: 0.2 }),
+  bar:    new THREE.MeshStandardMaterial({ name: 'lukustusvarras', color: 0xb9bcbd, roughness: 0.4, metalness: 0.35 }),
+  mark:   new THREE.MeshStandardMaterial({ name: 'mõõtjoon', color: 0x0f5c63, roughness: 0.5 }),
+  select: new THREE.MeshStandardMaterial({ name: 'valikuvärv', color: 0x0f5c63, transparent: true, opacity: 0.3 }),
+};
+for (const t in TYPES) M['cargo_' + t] = new THREE.MeshStandardMaterial({ name: 'kaubapakk_' + t, color: TYPES[t].color, roughness: 0.75 });
+
+const box = (w, h, d, mat, name, x = 0, y = 0, z = 0) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.name = name; m.position.set(x, y, z);
+  return m;
+};
+
+/* ---------- kaubaalus ---------- */
+function makePallet(type) {
+  const t = TYPES[type], L = t.L, W = t.W;
+  const g = new THREE.Group();
+  g.name = 'alus_' + type;
+  const b = PH * 0.153, klots = PH * 0.694;
+  [-W / 2 + 0.05, 0, W / 2 - 0.05].forEach((z, i) => g.add(box(L, b, 0.1, M.wood, `alus_alumine_laud_${i}`, 0, b / 2, z)));
+  [-L / 2 + 0.05, 0, L / 2 - 0.05].forEach((x, i) =>
+    [-W / 2 + 0.05, 0, W / 2 - 0.05].forEach((z, j) => g.add(box(0.1, klots, 0.1, M.wood, `alus_klots_${i}${j}`, x, b + klots / 2, z))));
+  const n = L <= 1.0 ? 4 : 5;
+  for (let i = 0; i < n; i++) {
+    const x = -L / 2 + 0.055 + (i * (L - 0.11)) / (n - 1);
+    g.add(box(0.095, b, W, M.wood, `alus_pealmine_laud_${i}`, x, PH - b / 2, 0));
+  }
+  g.add(box(L - 0.03, t.h, W - 0.03, M['cargo_' + type], 'kaubapakk_' + type, 0, PH + t.h / 2, 0));
+  g.userData = { pallet: true, type, L, W };
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  return g;
+}
+
+/* ---------- sildid ja mõõtjooned ---------- */
+function makeLabel(text, worldH = 0.3) {
+  const pad = 18, fs = 64;
+  const c = document.createElement('canvas');
+  const ctx = c.getContext('2d');
+  ctx.font = `600 ${fs}px "IBM Plex Mono", monospace`;
+  c.width = Math.ceil(ctx.measureText(text).width) + pad * 2; c.height = fs + pad * 2;
+  const x = c.getContext('2d');
+  x.fillStyle = 'rgba(255,255,255,0.92)'; x.fillRect(0, 0, c.width, c.height);
+  x.strokeStyle = '#0f5c63'; x.lineWidth = 4; x.strokeRect(2, 2, c.width - 4, c.height - 4);
+  x.font = `600 ${fs}px "IBM Plex Mono", monospace`;
+  x.fillStyle = '#0f5c63'; x.textBaseline = 'middle'; x.textAlign = 'center';
+  x.fillText(text, c.width / 2, c.height / 2 + 2);
+  const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+  s.scale.set(worldH * (c.width / c.height), worldH, 1);
+  return s;
+}
+function dimLine(a, b, text, name) {
+  const g = new THREE.Group(); g.name = 'mõõt_' + name;
+  const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b);
+  const dir = B.clone().sub(A), len = dir.length(), u = dir.clone().normalize();
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, len, 12), M.mark);
+  shaft.name = 'mõõtjoon_' + name;
+  shaft.position.copy(A).add(B).multiplyScalar(0.5);
+  shaft.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), u);
+  g.add(shaft);
+  [[A, -1], [B, 1]].forEach(([P, s], i) => {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.16, 14), M.mark);
+    cone.name = `mõõt_nool_${name}_${i}`;
+    cone.position.copy(P).add(u.clone().multiplyScalar(-0.08 * s));
+    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), u.clone().multiplyScalar(-s));
+    g.add(cone);
+  });
+  const lbl = makeLabel(text); lbl.position.copy(A).add(B).multiplyScalar(0.5);
+  g.add(lbl);
+  return g;
+}
+
+/* ---------- konteiner ---------- */
+const RIGS = {};
+function buildRig(cont) {
+  const L = cont.pikkus, W = cont.laius, H = cont.korgus;
+  const X0 = -L / 2, X1 = L / 2, Z0 = -W / 2, Z1 = W / 2, FY = FLOOR_Y;
+  const rig = new THREE.Group(); rig.name = 'konteiner_' + cont.kood;
+
+  rig.add(box(L, 0.06, W, M.deck, 'põrand', 0, FY - 0.03, 0));
+  // alumised ja ülemised pikitalad, nurgapostid
+  [[-1, 'v'], [1, 'p']].forEach(([s, nm]) => {
+    rig.add(box(L + 0.3, 0.16, 0.12, M.frame, `alumine_pikitala_${nm}`, 0, FY - 0.08, s * (W / 2 + 0.06)));
+    rig.add(box(L + 0.3, 0.12, 0.12, M.frame, `ülemine_pikitala_${nm}`, 0, FY + H + 0.06, s * (W / 2 + 0.06)));
+    [[X0 - 0.075, 'esi'], [X1 + 0.075, 'taga']].forEach(([x, e]) =>
+      rig.add(box(0.15, H + 0.28, 0.15, M.frame, `nurgapost_${e}_${nm}`, x, FY + H / 2 - 0.02, s * (W / 2 + 0.075))));
+  });
+  [[X0 - 0.075, 'esi'], [X1 + 0.075, 'taga']].forEach(([x, e]) => {
+    rig.add(box(0.15, 0.16, W, M.frame, `alumine_risttala_${e}`, x, FY - 0.08, 0));
+    rig.add(box(0.15, 0.2, W, M.frame, `ülemine_risttala_${e}`, x, FY + H + 0.1, 0));
+  });
+  // seinad, katus ja seina lainetus
+  rig.add(box(0.03, H, W, M.wall, 'esisein', X0 - 0.015, FY + H / 2, 0));
+  rig.add(box(L, 0.03, W, M.roof, 'katus', 0, FY + H + 0.015, 0));
+  for (let i = 0; i < 8; i++) rig.add(box(0.03, H - 0.1, 0.08, M.rib, `esiseina_lainetus_${i}`, X0 - 0.04, FY + H / 2, Z0 + (i + 0.5) * (W / 8)));
+  const ribs = Math.round(L / 0.28);
+  [[-1, 'v'], [1, 'p']].forEach(([s, nm]) => {
+    rig.add(box(L, H, 0.03, M.wall, `külgsein_${nm}`, 0, FY + H / 2, s * (W / 2 + 0.015)));
+    for (let i = 0; i < ribs; i++)
+      rig.add(box(0.09, H - 0.1, 0.035, M.rib, `külgseina_lainetus_${nm}_${i}`, X0 + (i + 0.5) * (L / ribs), FY + H / 2, s * (W / 2 + 0.05)));
+  });
+  // avatud tagauksed (90°)
+  [[-1, 'v'], [1, 'p']].forEach(([s, nm]) => {
+    const leaf = W / 2 + 0.07, zc = s * (W / 2 + 0.15 + leaf / 2);
+    rig.add(box(0.05, H + 0.1, leaf, M.door, `tagauks_${nm}`, X1 + 0.2, FY + H / 2, zc));
+    [0.28, 0.72].forEach((f, j) => {
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, H + 0.2, 10), M.bar);
+      bar.name = `lukustusvarras_${nm}_${j}`;
+      bar.position.set(X1 + 0.245, FY + H / 2, s * (W / 2 + 0.15 + leaf * f));
+      rig.add(bar);
+    });
+  });
+  // põranda ruudustik 1 m
+  {
+    const pts = [];
+    for (let i = 0; i <= Math.floor(L); i++) { const x = X0 + i; pts.push(x, 0.002, Z0, x, 0.002, Z1); }
+    for (let i = 0; i <= 2; i++) { const z = Z0 + i * (W / 2); pts.push(X0, 0.002, z, X1, 0.002, z); }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const grid = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0x6f6758, transparent: true, opacity: 0.55 }));
+    grid.name = 'põranda_ruudustik'; grid.position.y = FY;
+    rig.add(grid);
+  }
+  const dims = new THREE.Group(); dims.name = 'mõõdud'; rig.add(dims);
+  const sel = box(1, 0.006, 1, M.select, 'valiku_tähis', 0, FY + 0.004, 0); sel.visible = false; rig.add(sel);
+  const pallets = new THREE.Group(); pallets.name = 'kaubaalused'; rig.add(pallets);
+  rig.traverse((o) => { if (o.isMesh && o.material && o.material.transparent) o.castShadow = false; });
+  return { rig, dims, sel, pallets, cont };
+}
+function refreshDims(R) {
+  const c = R.cont, known = dimsKnown(c.kood);
+  const L = c.pikkus, W = c.laius, H = c.korgus, X0 = -L / 2, X1 = L / 2, Z0 = -W / 2, Z1 = W / 2;
+  [...R.dims.children].forEach((o) => R.dims.remove(o));
+  const lab = (v) => (known ? num(v, 2) + ' m' : '? m');
+  R.dims.add(dimLine([X0, 0.03, Z1 + 1.0], [X1, 0.03, Z1 + 1.0], 'L = ' + lab(L), 'pikkus'));
+  R.dims.add(dimLine([X0 - 0.9, FLOOR_Y + 0.4, Z0], [X0 - 0.9, FLOOR_Y + 0.4, Z1], 'W = ' + lab(W), 'laius'));
+  R.dims.add(dimLine([X0 - 0.9, FLOOR_Y, Z1 + 0.5], [X0 - 0.9, FLOOR_Y + H, Z1 + 0.5], 'H = ' + lab(H), 'kõrgus'));
+}
+
+/* ---------- aktiivne konteiner ---------- */
+let R = null, IN_L, IN_W, X0, X1, Z0, Z1, FLOOR_AREA;
+function useContainer(kood) {
+  if (R && R.cont.kood === kood) return;
+  if (!RIGS[kood]) RIGS[kood] = buildRig(CONTS[kood]);
+  R = RIGS[kood];
+  const c = R.cont;
+  IN_L = c.pikkus; IN_W = c.laius; X0 = -IN_L / 2; X1 = IN_L / 2; Z0 = -IN_W / 2; Z1 = IN_W / 2;
+  FLOOR_AREA = IN_L * IN_W;
+  refreshDims(R);
+  stage.setObject(R.rig);
+  if (stage._controls) {
+    stage._controls.maxPolarAngle = Math.PI * 0.495;
+    stage._controls.target.set(IN_L * 0.08, FLOOR_Y + 0.9, 0);
+    stage._camera.position.set(X1 + 2.2 + IN_L * 0.35, 3.2 + IN_L * 0.32, IN_W + 2.6 + IN_L * 0.55);
+    stage._camera.updateProjectionMatrix();
+    stage._controls.update();
+  }
+  const ph = Math.round((660 - 28) * (IN_W / IN_L) + 28);
+  $('plan').height = Math.max(110, ph);
+}
+
+/* ---------- paigutusloogika ---------- */
+const pallets = () => R.pallets;
+const size = (p) => (p.userData.rot90 ? { x: p.userData.W, z: p.userData.L } : { x: p.userData.L, z: p.userData.W });
+const clampPos = (p, x, z) => {
+  const s = size(p);
+  return { x: Math.min(Math.max(x, X0 + s.x / 2), X1 - s.x / 2), z: Math.min(Math.max(z, Z0 + s.z / 2), Z1 - s.z / 2) };
+};
+function collides(p, x, z) {
+  const a = size(p), e = 0.002;
+  for (const o of pallets().children) {
+    if (o === p) continue;
+    const b = size(o);
+    if (Math.abs(x - o.position.x) < (a.x + b.x) / 2 - e && Math.abs(z - o.position.z) < (a.z + b.z) / 2 - e) return true;
+  }
+  return false;
+}
+function findSpot(p) {
+  const step = 0.05;
+  for (const rot of [false, true]) {
+    p.userData.rot90 = rot;
+    const s = size(p);
+    if (s.x > IN_L + 1e-6 || s.z > IN_W + 1e-6) continue;
+    for (let x = X1 - s.x / 2; x > X0; x -= step)
+      for (let z = Z0 + s.z / 2; z <= Z1 - s.z / 2 + 1e-6; z += step)
+        if (!collides(p, x, z)) return { x, z, rot };
+  }
+  return null;
+}
+let selected = null;
+function select(p) {
+  selected = p;
+  if (!p) R.sel.visible = false;
+  else {
+    const s = size(p);
+    R.sel.visible = true;
+    R.sel.scale.set(s.x + 0.12, 1, s.z + 0.12);
+    R.sel.position.set(p.position.x, FLOOR_Y + 0.004, p.position.z);
+  }
+  update();
+}
+function addPallet(type, at, quiet) {
+  const p = makePallet(type);
+  p.userData.rot90 = false;
+  const spot = at || findSpot(p);
+  if (!spot) { if (!quiet) fb('p-fb', 'info', 'Konteiner on täis — selle aluse jaoks ei ole enam vaba pinda.'); return null; }
+  p.userData.rot90 = !!spot.rot;
+  p.rotation.y = p.userData.rot90 ? Math.PI / 2 : 0;
+  p.position.set(spot.x, FLOOR_Y + 0.001, spot.z);
+  pallets().add(p);
+  if (!quiet) select(p);
+  return p;
+}
+function clearPallets() { [...pallets().children].forEach((p) => pallets().remove(p)); }
+
+/* ---------- hiirega lohistamine ---------- */
+const canvas = stage._renderer.domElement;
+const ray = new THREE.Raycaster();
+const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(FLOOR_Y + 0.001));
+const hitPt = new THREE.Vector3();
+let drag = null;
+function pointer(e) {
+  const r = canvas.getBoundingClientRect();
+  return new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+}
+function pick(e) {
+  ray.setFromCamera(pointer(e), stage._camera);
+  const hits = ray.intersectObjects(pallets().children, true);
+  if (!hits.length) return null;
+  let o = hits[0].object;
+  while (o && !o.userData.pallet) o = o.parent;
+  return o;
+}
+canvas.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  const p = pick(e);
+  if (!p) { select(null); return; }
+  ray.setFromCamera(pointer(e), stage._camera);
+  if (!ray.ray.intersectPlane(plane, hitPt)) return;
+  drag = { p, dx: p.position.x - hitPt.x, dz: p.position.z - hitPt.z };
+  select(p);
+  stage._controls.enabled = false;
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove', (e) => {
+  if (!drag) return;
+  ray.setFromCamera(pointer(e), stage._camera);
+  if (!ray.ray.intersectPlane(plane, hitPt)) return;
+  const p = drag.p;
+  const t = clampPos(p, hitPt.x + drag.dx, hitPt.z + drag.dz);
+  const cur = { x: p.position.x, z: p.position.z };
+  if (!collides(p, t.x, t.z)) { p.position.x = t.x; p.position.z = t.z; }
+  else if (!collides(p, t.x, cur.z)) p.position.x = t.x;
+  else if (!collides(p, cur.x, t.z)) p.position.z = t.z;
+  R.sel.position.set(p.position.x, FLOOR_Y + 0.004, p.position.z);
+  update();
+});
+const endDrag = (e) => {
+  if (!drag) return;
+  drag = null;
+  stage._controls.enabled = true;
+  if (e && e.pointerId !== undefined && canvas.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
+};
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+
+function rotateSelected() {
+  const p = selected; if (!p) return;
+  const was = p.userData.rot90;
+  p.userData.rot90 = !was;
+  const t = clampPos(p, p.position.x, p.position.z);
+  if (collides(p, t.x, t.z)) { p.userData.rot90 = was; return; }
+  p.rotation.y = p.userData.rot90 ? Math.PI / 2 : 0;
+  p.position.set(t.x, p.position.y, t.z);
+  select(p);
+}
+function removeSelected() {
+  if (!selected) return;
+  pallets().remove(selected);
+  select(null);
+}
+window.addEventListener('keydown', (e) => {
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (e.key === 'r' || e.key === 'R') rotateSelected();
+  if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); removeSelected(); }
+});
+
+/* ---------- paigutuse salvestus ---------- */
+const layoutData = () => pallets().children
+  .map((p) => [+p.position.x.toFixed(3), +p.position.z.toFixed(3), p.userData.rot90 ? 1 : 0].join(':')).join(';');
+function restoreLayout(str, type) {
+  clearPallets();
+  (str || '').split(';').filter(Boolean).forEach((it) => {
+    const [x, z, r] = it.split(':');
+    addPallet(type, { x: +x, z: +z, rot: r === '1' }, true);
+  });
+}
+
+/* ---------- ülesande vahetus ---------- */
+function switchTask(key) {
+  if (R) S.lay[S.task] = layoutData();
+  S.task = key;
+  const T = taskOf(key);
+  useContainer(T.c);
+  restoreLayout(S.lay[key], T.t);
+  select(null);
+  renderTask();
+}
+
+/* ---------- mõõtude kontroll ---------- */
+const dimsKnown = (c) => !!S.ds[c] || S.d[c].every(Boolean);
+function parseM(v) {
+  const n = parseFloat(String(v).trim().replace(/\s/g, '').replace(',', '.'));
+  if (!isFinite(n)) return NaN;
+  return n > 50 ? n / 1000 : n;   // millimeetrid -> meetrid
+}
+function checkDims() {
+  const T = taskOf(S.task), c = CONTS[T.c], truth = [c.pikkus, c.laius, c.korgus];
+  if (S.ds[T.c]) return;
+  let good = 0, empty = 0;
+  truth.forEach((v, i) => {
+    const inp = $('d-' + i), raw = inp.value;
+    S.dv[T.c][i] = raw;
+    if (S.d[T.c][i]) { good++; inp.className = 'ok'; return; }
+    const m = parseM(raw);
+    if (!raw.trim()) { empty++; inp.className = ''; return; }
+    const ok = Math.abs(m - v) <= TOL + 1e-9;
+    if (ok) { S.d[T.c][i] = 1; good++; }
+    inp.className = ok ? 'ok' : 'bad';
+  });
+  if (empty === 3) { fb('d-fb', 'info', 'Kirjuta enne kontrollimist mõõdud.'); return; }
+  S.dc[T.c] = (S.dc[T.c] || 0) + 1;
+  if (S.d[T.c].every(Boolean)) fb('d-fb', 'ok', 'Õige! Sisemõõdud on nüüd näha ka joonisel.');
+  else fb('d-fb', 'bad', `Õigeid mõõte ${S.d[T.c].reduce((a, b) => a + b, 0)}/3. Punasega märgitud väärtused paranda ja kontrolli uuesti.`);
+  if (dimsKnown(T.c)) refreshDims(R);
+  persist(); renderTask();
+}
+let armD = false, armP = false;
+function showDims() {
+  const T = taskOf(S.task);
+  if (!S.dc[T.c] || dimsKnown(T.c)) return;
+  if (!armD) { armD = true; renderTask(); return; }
+  armD = false;
+  S.ds[T.c] = 1;
+  refreshDims(R);
+  persist(); renderTask();
+}
+
+/* ---------- paigutuse kontroll ---------- */
+function checkPlace() {
+  const T = taskOf(S.task), k = T.key, n = pallets().children.length, max = MAX[k].n;
+  if (!n) { fb('p-fb', 'info', 'Paiguta enne kontrollimist konteinerisse aluseid.'); return; }
+  S.chk[k] = (S.chk[k] || 0) + 1;
+  if (n >= max) {
+    if (!S.seen[k]) S.ok[k] = 1;
+    fb('p-fb', 'ok', S.seen[k]
+      ? `${n} alust — see on maksimum. (Lahendust on vaadatud, seega punkte selle eest ei lisandu.)`
+      : `Õige! ${n} alust on selle konteineri maksimum.`);
+  } else {
+    let msg = `Paigutasid ${n} alust. Sellesse konteinerisse mahub rohkem — proovi teisiti.`;
+    if (S.chk[k] >= 2) msg += ' Vihje: konteineri laius ei ole aluse mõõtude kordne. Kombineeri — üks rida aluseid pikuti, kõrvalrida põiki.';
+    fb('p-fb', 'bad', msg);
+  }
+  S.lay[k] = layoutData();
+  persist(); renderTask();
+}
+function showSolution() {
+  const T = taskOf(S.task), k = T.key;
+  if (!S.chk[k]) return;
+  if (!armP) { armP = true; renderTask(); return; }
+  armP = false;
+  S.seen[k] = 1;
+  const B = MAX[k];
+  clearPallets();
+  B.items.forEach((it) => addPallet(T.t, it, true));
+  select(null);
+  const t = TYPES[T.t], parts = [];
+  if (B.nN) parts.push(`${B.nN} rida pikuti (1,2 m piki konteinerit) × ${B.perN} = ${B.nN * B.perN}`);
+  if (B.nR) parts.push(`${B.nR} rida põiki (${num(t.W, 1)} m piki konteinerit) × ${B.perR} = ${B.nR * B.perR}`);
+  fb('p-fb', 'info', `Lahendus: maksimaalselt ${B.n} alust — ${parts.join(' ja ')}.`);
+  S.lay[k] = layoutData();
+  persist(); renderTask();
+}
+
+/* ---------- punktid ---------- */
+function score() {
+  let p = 0;
+  C.konteinerid.forEach((c) => (p += (PTS_D * S.d[c.kood].reduce((a, b) => a + b, 0)) / 3));
+  TASKS.forEach((T) => (p += S.ok[T.key] ? PTS_P : 0));
+  return Math.round(p);
+}
+function renderScore() {
+  const rows = [];
+  C.konteinerid.forEach((c) => {
+    const n = S.d[c.kood].reduce((a, b) => a + b, 0);
+    const st = n === 3 ? '<span class="st-ok">✓ õige</span>'
+      : S.ds[c.kood] ? '<span class="st-seen">vaadatud</span>'
+      : S.dc[c.kood] ? `<span class="st-bad">${n}/3</span>` : '—';
+    rows.push(`<tr><td>${c.lyhi} sisemõõdud</td><td>${st}</td></tr>`);
+  });
+  TASKS.forEach((T) => rows.push(`<tr><td>${CONTS[T.c].lyhi} · ${TYPES[T.t].short}</td><td>${taskStatus(T.key, true)}</td></tr>`));
+  rows.push(`<tr class="total"><td>Punkte kokku</td><td>${score()} / ${MAXPTS}</td></tr>`);
+  $('score').tBodies[0].innerHTML = rows.join('');
+}
+function taskStatus(k, long) {
+  if (S.ok[k]) return '<span class="st-ok">✓ maksimum</span>';
+  if (S.seen[k]) return '<span class="st-seen">lahendus vaadatud</span>';
+  if (S.chk[k]) return `<span class="st-bad">${long ? 'mahub rohkem' : 'proovi veel'}</span>`;
+  return long ? '—' : '<span class="st-seen">alustamata</span>';
+}
+
+/* ---------- paneel ---------- */
+function fb(id, cls, msg) { const el = $(id); el.className = 'fb ' + cls; el.textContent = msg; }
+function renderTask() {
+  const T = taskOf(S.task), c = CONTS[T.c], t = TYPES[T.t];
+  $('task-btns').innerHTML = TASKS.map((X) =>
+    `<button data-task="${X.key}" class="${X.key === S.task ? 'on' : ''}"><span class="t1">${CONTS[X.c].lyhi} · ${TYPES[X.t].short}</span><span class="t2">${taskStatus(X.key)}</span></button>`).join('');
+  document.querySelectorAll('[data-task]').forEach((b) => (b.onclick = () => { if (b.dataset.task !== S.task) { armD = armP = false; fb('d-fb', 'info', ''); fb('p-fb', 'info', ''); switchTask(b.dataset.task); } }));
+  $('curtag').textContent = `${c.nimi} · ${t.short}`;
+  $('h-dims').textContent = `1 · ${c.lyhi} konteineri sisemõõdud`;
+  $('h-place').textContent = `2 · Paiguta ${t.short} alused`;
+
+  const locked = dimsKnown(T.c);
+  [0, 1, 2].forEach((i) => {
+    const inp = $('d-' + i);
+    if (S.ds[T.c] && !S.d[T.c][i]) { inp.value = num([c.pikkus, c.laius, c.korgus][i], 2); inp.className = 'bad'; }
+    else {
+      inp.value = S.dv[T.c][i] || '';
+      inp.className = S.d[T.c][i] ? 'ok' : (S.dc[T.c] && inp.value ? 'bad' : '');
+    }
+    inp.disabled = locked || !!S.d[T.c][i];
+  });
+  $('d-check').disabled = locked;
+  const ds = $('d-show');
+  ds.disabled = locked || !S.dc[T.c];
+  ds.className = armD ? 'warn' : 'ghost';
+  ds.textContent = armD ? 'Kinnita (mõõtude punkte enam ei lisandu)' : 'Näita õigeid mõõte';
+
+  $('add').innerHTML = `<span class="nm"><span class="sw" style="background:${t.css}"></span>Lisa ${t.name}</span><span class="dim">${t.label}</span>`;
+  const ps = $('p-show');
+  ps.disabled = !S.chk[T.key] || !!S.seen[T.key];
+  ps.className = armP ? 'warn' : 'ghost';
+  ps.textContent = armP ? 'Kinnita (selle ülesande punkte enam ei lisandu)' : 'Näita lahendust';
+
+  $('t-specs').innerHTML = [
+    `Konteiner <span>${locked ? `${num(c.pikkus, 2)} × ${num(c.laius, 2)} × ${num(c.korgus, 2)} m` : '? × ? × ? m'}</span>`,
+    ...Object.values(TYPES).map((x) => `${x.short} <span>${num(x.L, 1)} × ${num(x.W, 1)} m</span>`),
+    `Aluse kõrgus <span>${num(PH, 3)} m</span>`,
+  ].join('<br>');
+  renderScore();
+  update();
+}
+function update() {
+  let area = 0;
+  for (const p of pallets().children) { const s = size(p); area += s.x * s.z; }
+  $('s-count').textContent = pallets().children.length;
+  $('s-fill').textContent = num((area / FLOOR_AREA) * 100, 1) + ' %';
+  $('s-area').textContent = num(area, 1) + ' m²';
+  $('s-ldm').textContent = num(area / 2.4, 1);
+  $('rot').disabled = !selected;
+  $('del').disabled = !selected;
+  drawPlan();
+}
+
+/* ---------- pealtvaade ---------- */
+const plan = $('plan'), pctx = plan.getContext('2d');
+function drawPlan() {
+  const pad = 14, w = plan.width, h = plan.height;
+  const sc = Math.min((w - pad * 2) / IN_L, (h - pad * 2) / IN_W);
+  const ox = (w - IN_L * sc) / 2, oy = (h - IN_W * sc) / 2;
+  pctx.clearRect(0, 0, w, h);
+  pctx.fillStyle = '#faf8f3'; pctx.fillRect(ox, oy, IN_L * sc, IN_W * sc);
+  pctx.strokeStyle = '#e2ded3'; pctx.lineWidth = 1;
+  for (let i = 1; i < IN_L; i++) { pctx.beginPath(); pctx.moveTo(ox + i * sc, oy); pctx.lineTo(ox + i * sc, oy + IN_W * sc); pctx.stroke(); }
+  for (const p of pallets().children) {
+    const s = size(p), t = TYPES[p.userData.type];
+    const x = ox + (p.position.x - X0 - s.x / 2) * sc, y = oy + (p.position.z - Z0 - s.z / 2) * sc;
+    pctx.fillStyle = t.css; pctx.globalAlpha = p === selected ? 1 : 0.82;
+    pctx.fillRect(x, y, s.x * sc, s.z * sc); pctx.globalAlpha = 1;
+    pctx.strokeStyle = p === selected ? '#0f5c63' : 'rgba(255,255,255,.85)';
+    pctx.lineWidth = p === selected ? 3 : 1.5;
+    pctx.strokeRect(x, y, s.x * sc, s.z * sc);
+  }
+  pctx.strokeStyle = '#14181c'; pctx.lineWidth = 2; pctx.strokeRect(ox, oy, IN_L * sc, IN_W * sc);
+  pctx.setLineDash([6, 5]); pctx.strokeStyle = '#0f5c63';
+  pctx.beginPath(); pctx.moveTo(ox + IN_L * sc, oy); pctx.lineTo(ox + IN_L * sc, oy + IN_W * sc); pctx.stroke();
+  pctx.setLineDash([]);
+}
+
+/* ---------- nupud ---------- */
+document.title = C.pealkiri;
+$('t-title').textContent = C.pealkiri;
+$('t-sub').textContent = C.alapealkiri;
+$('t-task').textContent = C.ylesanne;
+$('t-note').textContent = C.markus || '';
+$('add').onclick = () => addPallet(taskOf(S.task).t);
+$('rot').onclick = rotateSelected;
+$('del').onclick = removeSelected;
+$('clear').onclick = () => { clearPallets(); select(null); };
+$('d-check').onclick = checkDims;
+$('d-show').onclick = showDims;
+$('p-check').onclick = checkPlace;
+$('p-show').onclick = showSolution;
+[0, 1, 2].forEach((i) => $('d-' + i).addEventListener('keydown', (e) => { if (e.key === 'Enter') checkDims(); }));
+
+/* ---------- SCORM 1.2 (Moodle) ---------- */
+const MASTERY = (C.moodle && C.moodle.lavend) || 85;
+const scorm = (() => {
+  try {
+    let win = window, n = 0;
+    while (n++ < 12) {
+      try { if (win.API) return win.API; } catch (e) { return null; }
+      try { if (win.opener && win.opener.API) return win.opener.API; } catch (e) { /* cross-origin */ }
+      let up = null;
+      try { up = win.parent; } catch (e) { return null; }
+      if (!up || up === win) return null;
+      win = up;
+    }
+  } catch (e) { /* LMS puudub */ }
+  return null;
+})();
+let scormOn = false;
+const lmsStatus = (m) => ($('lms-status').textContent = m);
+function persist() {
+  if (!scormOn) return;
+  try {
+    S.lay[S.task] = layoutData();
+    scorm.LMSSetValue('cmi.suspend_data', JSON.stringify(S).slice(0, 4096));
+    scorm.LMSSetValue('cmi.core.score.min', '0');
+    scorm.LMSSetValue('cmi.core.score.max', String(MAXPTS));
+    scorm.LMSSetValue('cmi.core.score.raw', String(score()));
+    scorm.LMSCommit('');
+  } catch (e) { /* ignore */ }
+}
+function loadState(str) {
+  try {
+    const o = JSON.parse(str);
+    if (!o || typeof o !== 'object') return false;
+    for (const k of Object.keys(S)) if (o[k] !== undefined) S[k] = o[k];
+    C.konteinerid.forEach((c) => { S.d[c.kood] = S.d[c.kood] || [0, 0, 0]; S.dv[c.kood] = S.dv[c.kood] || ['', '', '']; });
+    if (!taskOf(S.task)) S.task = TASKS[0].key;
+    return true;
+  } catch (e) { return false; }
+}
+if (scorm && scorm.LMSInitialize) {
+  try { scormOn = scorm.LMSInitialize('') + '' === 'true'; } catch (e) { scormOn = false; }
+}
+let restored = false;
+if (scormOn) {
+  try {
+    $('lms-h').style.display = '';
+    $('lms-wrap').style.display = '';
+    restored = loadState(scorm.LMSGetValue('cmi.suspend_data'));
+    if ((scorm.LMSGetValue('cmi.core.lesson_status') || '') === 'not attempted') {
+      scorm.LMSSetValue('cmi.core.lesson_status', 'incomplete');
+      scorm.LMSCommit('');
+    }
+    lmsStatus((restored ? 'Eelmine töö taastatud. ' : 'Ühendatud Moodle\'iga. ') + `Sooritatud, kui kogud vähemalt ${MASTERY} punkti ${MAXPTS}-st.`);
+    $('lms-save').onclick = () => { persist(); lmsStatus('Salvestatud — saad hiljem samast kohast jätkata.'); };
+    $('lms-send').onclick = () => {
+      persist();
+      const p = score();
+      scorm.LMSSetValue('cmi.core.lesson_status', p >= MASTERY ? 'passed' : 'failed');
+      scorm.LMSCommit('');
+      lmsStatus(`Tulemus esitatud: ${p} / ${MAXPTS} punkti (${p >= MASTERY ? 'sooritatud' : `ei ole veel sooritatud, lävend ${MASTERY}`}). Võid jätkata ja uuesti esitada.`);
+    };
+    window.addEventListener('pagehide', () => { try { persist(); scorm.LMSFinish(''); } catch (e) {} });
+  } catch (e) { scormOn = false; }
+}
+
+const start = S.task;
+S.task = start;
+useContainer(taskOf(start).c);
+restoreLayout(S.lay[start], taskOf(start).t);
+select(null);
+renderTask();
+</script>
+</body></html>
